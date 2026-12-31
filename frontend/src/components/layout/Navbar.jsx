@@ -1,19 +1,20 @@
-import {
-  AccountCircleOutlined,
-  DarkModeOutlined,
-  LightModeOutlined,
-  LogoutOutlined,
-  Menu as MenuIcon,
-} from "@mui/icons-material";
-
-import { AppBar, Box, IconButton, Toolbar, Tooltip, Typography } from "@mui/material";
-
+import { DarkModeSharp, LightModeSharp, LogoutSharp, MenuSharp as MenuIcon } from "@mui/icons-material";
+import { AppBar, Avatar, Box, Button, IconButton, Toolbar, Tooltip, Typography } from "@mui/material";
 import { useAuth } from "../../hooks/useAuth";
 import { useThemeMode } from "../../hooks/useTheme";
+import { useToast } from "../../hooks/useToast";
 
 const Navbar = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
   const { mode, toggleTheme } = useThemeMode();
+  const toast = useToast();
+
+  const handleLogout = () => {
+    logout();
+    toast.success("Logged out successfully.");
+  };
+
+  const userTooltip = user?.name ? (user.email ? `${user.name} (${user.email})` : user.name) : "User";
 
   return (
     <AppBar
@@ -34,17 +35,15 @@ const Navbar = ({ onMenuClick }) => {
         }}
       >
         {/* Left Section */}
-        <Box display="flex" alignItems="center" gap={1}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <IconButton onClick={onMenuClick} sx={{ display: { md: "none" } }} aria-label="Open navigation">
             <MenuIcon />
           </IconButton>
 
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Lead Management
           </Typography>
         </Box>
-
-        {/* Right Section */}
 
         {/* Right Section */}
         <Box
@@ -63,32 +62,48 @@ const Navbar = ({ onMenuClick }) => {
           {/* Theme Toggle */}
           <Tooltip title={mode === "light" ? "Dark mode" : "Light mode"}>
             <IconButton onClick={toggleTheme} color="inherit" sx={{ width: 40, height: 40, flexShrink: 0 }}>
-              {mode === "light" ? <DarkModeOutlined /> : <LightModeOutlined />}
+              {mode === "light" ? <DarkModeSharp /> : <LightModeSharp />}
             </IconButton>
           </Tooltip>
 
-          {/* User */}
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              gap: 0.75,
-              flexShrink: 0,
-            }}
-          >
-            <AccountCircleOutlined sx={{ fontSize: 24 }} />
-
-            <Typography variant="body2" fontWeight={600} sx={{ display: { xs: "none", sm: "block" } }}>
-              {user?.name || "User"}
-            </Typography>
-          </Box>
+          {/* User initial */}
+          <Tooltip title={userTooltip}>
+            <Avatar
+              aria-label={user?.name || "User"}
+              sx={{
+                width: 34,
+                height: 34,
+                fontSize: "0.9rem",
+                fontWeight: 600,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                cursor: "default",
+              }}
+            >
+              {(user?.name?.trim()?.[0] || "U").toUpperCase()}
+            </Avatar>
+          </Tooltip>
 
           {/* Logout */}
-          <Tooltip title="Logout">
-            <IconButton onClick={logout} color="error" sx={{ width: 40, height: 40, flexShrink: 0 }}>
-              <LogoutOutlined />
-            </IconButton>
-          </Tooltip>
+          <Button
+            onClick={handleLogout}
+            variant="outlined"
+            color="inherit"
+            size="small"
+            aria-label="Logout"
+            sx={{
+              borderColor: "divider",
+              minWidth: 0,
+              px: { xs: 1, sm: 1.5 },
+              py: 0.75,
+              gap: 0.75,
+            }}
+          >
+            <LogoutSharp fontSize="small" />
+            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+              Logout
+            </Box>
+          </Button>
         </Box>
       </Toolbar>
     </AppBar>

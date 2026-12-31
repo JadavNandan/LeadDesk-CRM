@@ -1,7 +1,7 @@
-import { EventAvailableOutlined, EventBusyOutlined, TodayOutlined } from "@mui/icons-material";
+import { EventAvailableSharp, EventBusySharp, RefreshSharp, TodaySharp } from "@mui/icons-material";
 import {
-  Alert,
   Box,
+  Button,
   Chip,
   CircularProgress,
   Paper,
@@ -13,12 +13,18 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import handleApiError from "../../utils/handleApiError";
-import api from "../services/api";
+import { Link } from "react-router-dom";
 import { statusColors } from "../../utils/commonHelper";
+import handleApiError from "../../utils/handleApiError";
+import StatCard from "../components/common/StatCard";
+import { statGridSx } from "../components/common/statGridSx";
+import { useToast } from "../hooks/useToast";
+import api from "../services/api";
 
 const FollowUps = () => {
+  const toast = useToast();
   const [leads, setLeads] = useState([]);
   const [summary, setSummary] = useState({
     overdue: 0,
@@ -27,22 +33,25 @@ const FollowUps = () => {
   });
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let ignore = false;
 
-    const fetchFollowUps = async () => {
+    const loadFollowUps = async () => {
       try {
         const response = await api.get("/leads/follow-ups");
 
         if (!ignore) {
           setLeads(response.data.leads || []);
           setSummary(response.data.summary);
+          setLoadFailed(false);
         }
       } catch (error) {
         if (!ignore) {
-          setError(handleApiError(error, "Unable to load follow-ups."));
+          setLoadFailed(true);
+          toast.error(handleApiError(error, "Unable to load follow-ups."));
         }
       } finally {
         if (!ignore) {
@@ -51,12 +60,18 @@ const FollowUps = () => {
       }
     };
 
-    fetchFollowUps();
+    loadFollowUps();
 
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reloadKey, toast]);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setLoadFailed(false);
+    setReloadKey((prev) => prev + 1);
+  };
 
   const getFollowUpCategory = (followUpDate) => {
     const date = new Date(followUpDate);
@@ -82,26 +97,26 @@ const FollowUps = () => {
     {
       title: "Overdue",
       value: summary.overdue,
-      icon: <EventBusyOutlined />,
-      color: "#EF4444",
+      icon: <EventBusySharp />,
+      color: "error",
     },
     {
       title: "Due Today",
       value: summary.dueToday,
-      icon: <TodayOutlined />,
-      color: "#F59E0B",
+      icon: <TodaySharp />,
+      color: "warning",
     },
     {
       title: "Upcoming",
       value: summary.upcoming,
-      icon: <EventAvailableOutlined />,
-      color: "#10B981",
+      icon: <EventAvailableSharp />,
+      color: "success",
     },
   ];
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" mt={8}>
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}>
         <CircularProgress />
       </Box>
     );
@@ -109,82 +124,19 @@ const FollowUps = () => {
 
   return (
     <Box>
-      <Box mb={4}>
-        <Typography variant="h4" fontWeight={700}>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>
           Follow-ups
         </Typography>
 
-        <Typography color="text.secondary" mt={1}>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
           Keep track of your customer follow-up activities.
         </Typography>
       </Box>
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
-      )}
-
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "1fr",
-            sm: "repeat(3, minmax(0, 1fr))",
-          },
-          gap: 2.5,
-          mb: 4,
-        }}
-      >
+      <Box sx={statGridSx}>
         {summaryCards.map((card) => (
-          <Paper
-            key={card.title}
-            elevation={0}
-            sx={{
-              p: 2,
-              minHeight: 95,
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              border: "1px solid",
-              borderColor: "divider",
-              borderRadius: 2.5,
-              transition: "0.2s ease",
-              "&:hover": {
-                transform: "translateY(-2px)",
-                boxShadow: 2,
-              },
-            }}
-          >
-            <Box
-              sx={{
-                width: 38,
-                height: 38,
-                minWidth: 38,
-                borderRadius: 2,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                bgcolor: `${card.color}18`,
-                color: card.color,
-                "& svg": {
-                  fontSize: 20,
-                },
-              }}
-            >
-              {card.icon}
-            </Box>
-
-            <Box>
-              <Typography color="text.secondary" sx={{ fontSize: "0.8rem" }}>
-                {card.title}
-              </Typography>
-
-              <Typography variant="h5" fontWeight={700} sx={{ fontSize: "1.5rem", mt: 0.25 }}>
-                {card.value}
-              </Typography>
-            </Box>
-          </Paper>
+          <StatCard key={card.title} title={card.title} value={card.value} icon={card.icon} color={card.color} />
         ))}
       </Box>
 
@@ -193,7 +145,7 @@ const FollowUps = () => {
         sx={{
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: 1,
           overflow: "hidden",
         }}
       >
@@ -206,7 +158,7 @@ const FollowUps = () => {
             gap: 0.5,
           }}
         >
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.4 }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.4 }}>
             Follow-up Schedule
           </Typography>
 
@@ -224,7 +176,7 @@ const FollowUps = () => {
             },
             "&::-webkit-scrollbar-thumb": {
               bgcolor: "action.disabled",
-              borderRadius: 3,
+              borderRadius: 1,
             },
           }}
         >
@@ -262,14 +214,14 @@ const FollowUps = () => {
                   return (
                     <TableRow hover key={lead._id}>
                       <TableCell>
-                        <Typography fontWeight={600}>{lead.name}</Typography>
+                        <Typography sx={{ fontWeight: 600 }}>{lead.name}</Typography>
                       </TableCell>
 
                       <TableCell>{lead.company || "—"}</TableCell>
 
                       <TableCell>{lead.email || "—"}</TableCell>
 
-                      <TableCell>{new Date(lead.followUpDate).toLocaleDateString()}</TableCell>
+                      <TableCell>{dayjs(lead.followUpDate).format("DD MMM YYYY")}</TableCell>
 
                       <TableCell>
                         <Chip label={lead.status} color={statusColors[lead.status] || "default"} size="small" />
@@ -284,9 +236,27 @@ const FollowUps = () => {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} align="center">
-                    <Typography color="text.secondary" py={5}>
-                      No follow-ups scheduled for the next seven days.
-                    </Typography>
+                    <Box sx={{ py: 5 }}>
+                      {loadFailed ? (
+                        <>
+                          <Typography color="text.secondary" sx={{ mb: 2 }}>
+                            Unable to load follow-ups.
+                          </Typography>
+                          <Button variant="outlined" size="small" startIcon={<RefreshSharp />} onClick={handleRetry}>
+                            Retry
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <Typography color="text.secondary" sx={{ mb: 1.5 }}>
+                            No follow-ups scheduled for the next seven days.
+                          </Typography>
+                          <Button component={Link} to="/leads" variant="outlined" size="small">
+                            Schedule from Leads
+                          </Button>
+                        </>
+                      )}
+                    </Box>
                   </TableCell>
                 </TableRow>
               )}

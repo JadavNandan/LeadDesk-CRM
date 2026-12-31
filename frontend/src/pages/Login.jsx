@@ -1,12 +1,24 @@
-import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { Alert, Box, Button, Container, IconButton, InputAdornment, Paper, TextField, Typography } from "@mui/material";
+import { VisibilityOffSharp, VisibilitySharp } from "@mui/icons-material";
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  IconButton,
+  InputAdornment,
+  Paper,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 
 const Login = () => {
   const navigate = useNavigate();
   const { login, loading } = useAuth();
+  const toast = useToast();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -14,7 +26,6 @@ const Login = () => {
   });
 
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -27,14 +38,15 @@ const Login = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
 
     const result = await login(formData.email, formData.password);
 
     if (result.success) {
+      const firstName = result.user?.name?.trim()?.split(/\s+/)[0];
+      toast.success(firstName ? `Welcome back, ${firstName}!` : "Logged in successfully.");
       navigate("/dashboard");
     } else {
-      setError(result.message);
+      toast.error(result.message);
     }
   };
 
@@ -55,24 +67,18 @@ const Login = () => {
             width: "100%",
             maxWidth: 430,
             p: { xs: 3, sm: 5 },
-            borderRadius: 3,
+            borderRadius: 1,
           }}
         >
-          <Box textAlign="center" mb={4}>
-            <Typography variant="h4" fontWeight={700} color="primary">
+          <Box sx={{ textAlign: "center", mb: 4 }}>
+            <Typography variant="h4" color="primary" sx={{ fontWeight: 700 }}>
               LeadDesk
             </Typography>
 
-            <Typography variant="body2" color="text.secondary" mt={1}>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               Welcome back! Please login to your account.
             </Typography>
           </Box>
-
-          {error && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {error}
-            </Alert>
-          )}
 
           <Box component="form" onSubmit={handleSubmit}>
             <TextField
@@ -84,6 +90,7 @@ const Login = () => {
               onChange={handleChange}
               margin="normal"
               required
+              autoFocus
               autoComplete="email"
             />
 
@@ -106,7 +113,7 @@ const Login = () => {
                         edge="end"
                         aria-label="toggle password visibility"
                       >
-                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                        {showPassword ? <VisibilityOffSharp /> : <VisibilitySharp />}
                       </IconButton>
                     </InputAdornment>
                   ),
@@ -120,20 +127,20 @@ const Login = () => {
               variant="contained"
               size="large"
               disabled={loading}
+              startIcon={loading ? <CircularProgress size={18} color="inherit" /> : null}
               sx={{ mt: 3, py: 1.3, textTransform: "none" }}
             >
               {loading ? "Logging in..." : "Login"}
             </Button>
           </Box>
 
-          <Typography textAlign="center" variant="body2" mt={3}>
+          <Typography variant="body2" sx={{ textAlign: "center", mt: 3 }}>
             Don't have an account?{" "}
             <Typography
               component={Link}
               to="/register"
               color="primary"
-              fontWeight={600}
-              sx={{ textDecoration: "none" }}
+              sx={{ fontWeight: 600, textDecoration: "none" }}
             >
               Register
             </Typography>

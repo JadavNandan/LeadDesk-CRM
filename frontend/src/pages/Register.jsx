@@ -1,11 +1,24 @@
-import { Alert, Box, Button, Container, Paper, TextField, Typography } from "@mui/material";
+import { VisibilityOffSharp, VisibilitySharp } from "@mui/icons-material";
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Container,
+  IconButton,
+  InputAdornment,
+  Paper,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useToast } from "../hooks/useToast";
 
 const Register = () => {
   const navigate = useNavigate();
   const { register, loading } = useAuth();
+  const toast = useToast();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -13,7 +26,7 @@ const Register = () => {
     password: "",
   });
 
-  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -26,19 +39,20 @@ const Register = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setError("");
 
     if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+      toast.error("Password must be at least 6 characters long.");
       return;
     }
 
     const result = await register(formData.name, formData.email, formData.password);
 
     if (result.success) {
+      const firstName = result.user?.name?.trim()?.split(/\s+/)[0];
+      toast.success(firstName ? `Account created. Welcome, ${firstName}!` : "Account created successfully.");
       navigate("/dashboard");
     } else {
-      setError(result.message);
+      toast.error(result.message);
     }
   };
 
@@ -59,24 +73,18 @@ const Register = () => {
             width: "100%",
             maxWidth: 430,
             p: { xs: 3, sm: 5 },
-            borderRadius: 3,
+            borderRadius: 1,
           }}
         >
-          <Box textAlign="center" mb={4}>
-            <Typography variant="h4" fontWeight={700} color="primary">
+          <Box sx={{ textAlign: "center", mb: 4 }}>
+            <Typography variant="h4" color="primary" sx={{ fontWeight: 700 }}>
               LeadDesk
             </Typography>
 
-            <Typography variant="body2" color="text.secondary" mt={1}>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               Create your account to get started.
             </Typography>
           </Box>
-
-          {error && (
-            <Alert severity="error" sx={{ mb: 3 }}>
-              {error}
-            </Alert>
-          )}
 
           <Box component="form" onSubmit={handleSubmit}>
             <TextField
@@ -87,6 +95,7 @@ const Register = () => {
               onChange={handleChange}
               margin="normal"
               required
+              autoFocus
               autoComplete="name"
             />
 
@@ -106,13 +115,29 @@ const Register = () => {
               fullWidth
               label="Password"
               name="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               value={formData.password}
               onChange={handleChange}
               margin="normal"
               required
               autoComplete="new-password"
-              inputProps={{ minLength: 6 }}
+              helperText="At least 6 characters"
+              slotProps={{
+                htmlInput: { minLength: 6 },
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        edge="end"
+                        aria-label="toggle password visibility"
+                      >
+                        {showPassword ? <VisibilityOffSharp /> : <VisibilitySharp />}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
 
             <Button
@@ -121,15 +146,16 @@ const Register = () => {
               variant="contained"
               size="large"
               disabled={loading}
+              startIcon={loading ? <CircularProgress size={18} color="inherit" /> : null}
               sx={{ mt: 3, py: 1.3, textTransform: "none" }}
             >
               {loading ? "Creating account..." : "Create Account"}
             </Button>
           </Box>
 
-          <Typography textAlign="center" variant="body2" mt={3}>
+          <Typography variant="body2" sx={{ textAlign: "center", mt: 3 }}>
             Already have an account?{" "}
-            <Typography component={Link} to="/login" color="primary" fontWeight={600} sx={{ textDecoration: "none" }}>
+            <Typography component={Link} to="/login" color="primary" sx={{ fontWeight: 600, textDecoration: "none" }}>
               Login
             </Typography>
           </Typography>

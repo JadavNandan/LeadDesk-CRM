@@ -2,6 +2,7 @@ import CssBaseline from "@mui/material/CssBaseline";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { useMemo, useState } from "react";
 import { ThemeContext } from "../hooks/useTheme";
+import { getThemeOptions } from "../theme";
 
 export const CustomThemeProvider = ({ children }) => {
   const [mode, setMode] = useState(localStorage.getItem("themeMode") || "light");
@@ -14,40 +15,12 @@ export const CustomThemeProvider = ({ children }) => {
     });
   };
 
-  const theme = useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode,
-          primary: {
-            main: "#6366F1",
-          },
-          secondary: {
-            main: "#06B6D4",
-          },
-          background: {
-            default: mode === "light" ? "#F8FAFC" : "#0F172A",
-            paper: mode === "light" ? "#FFFFFF" : "#1E293B",
-          },
-        },
-        shape: {
-          borderRadius: 10,
-        },
-        typography: {
-          fontFamily: "'Inter', 'Roboto', sans-serif",
-          button: {
-            textTransform: "none",
-            fontWeight: 600,
-          },
-        },
-      }),
-    [mode],
-  );
+  const theme = useMemo(() => createTheme(getThemeOptions(mode)), [mode]);
 
   return (
     <ThemeContext.Provider value={{ mode, toggleTheme }}>
       <ThemeProvider theme={theme}>
-        <CssBaseline />
+        <CssBaseline enableColorScheme />
         {children}
       </ThemeProvider>
     </ThemeContext.Provider>
