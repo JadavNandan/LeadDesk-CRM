@@ -1,8 +1,7 @@
-import { DashboardOutlined, EventNoteOutlined, PeopleAltOutlined } from "@mui/icons-material";
-
+import { DashboardSharp, EventNoteSharp, PeopleAltSharp } from "@mui/icons-material";
 import { Box, Divider, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Typography } from "@mui/material";
-
 import { NavLink } from "react-router-dom";
+import BrandLogo from "../common/BrandLogo";
 
 const drawerWidth = 250;
 
@@ -10,17 +9,17 @@ const menuItems = [
   {
     title: "Dashboard",
     path: "/dashboard",
-    icon: <DashboardOutlined />,
+    icon: <DashboardSharp />,
   },
   {
     title: "Leads",
     path: "/leads",
-    icon: <PeopleAltOutlined />,
+    icon: <PeopleAltSharp />,
   },
   {
     title: "Follow-ups",
     path: "/follow-ups",
-    icon: <EventNoteOutlined />,
+    icon: <EventNoteSharp />,
   },
 ];
 
@@ -28,17 +27,36 @@ const Sidebar = ({ mobileOpen, onClose, isMobile }) => {
   const drawerContent = (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
       {/* Branding */}
-      <Box sx={{ px: 3, py: 3 }}>
-        <Typography variant="h5" fontWeight={800} color="primary">
-          LeadDesk
-        </Typography>
+      <Box
+        sx={{
+          px: 2.5,
+          py: 2.5,
+          display: "flex",
+          alignItems: "center",
+          gap: 1.5,
+        }}
+      >
+        <BrandLogo size={36} />
 
-        <Typography variant="caption" color="text.secondary">
-          Customer Management
-        </Typography>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 700,
+              lineHeight: 1.2,
+              color: "sidebar.textStrong",
+            }}
+          >
+            LeadDesk
+          </Typography>
+
+          <Typography variant="caption" sx={{ color: "sidebar.text", display: "block", lineHeight: 1.3 }}>
+            Customer Management
+          </Typography>
+        </Box>
       </Box>
 
-      <Divider />
+      <Divider sx={{ borderColor: "sidebar.border" }} />
 
       {/* Navigation */}
       <List sx={{ px: 2, py: 2 }}>
@@ -51,21 +69,16 @@ const Sidebar = ({ mobileOpen, onClose, isMobile }) => {
             sx={{
               mb: 1,
               py: 1.25,
-              borderRadius: 2,
-              color: "text.secondary",
-              transition: "all 0.2s ease",
+              borderRadius: 1,
+              color: "sidebar.text",
+              borderLeft: "3px solid transparent",
               "&:hover": {
-                bgcolor: "action.hover",
+                bgcolor: "sidebar.active",
               },
               "&.active": {
-                bgcolor: "primary.main",
-                color: "#fff",
-                "& .MuiListItemIcon-root": {
-                  color: "#fff",
-                },
-                "&:hover": {
-                  bgcolor: "primary.dark",
-                },
+                bgcolor: "sidebar.active",
+                borderLeftColor: "sidebar.accent",
+                color: "sidebar.textStrong",
               },
             }}
           >
@@ -80,9 +93,8 @@ const Sidebar = ({ mobileOpen, onClose, isMobile }) => {
 
             <ListItemText
               primary={item.title}
-              primaryTypographyProps={{
-                fontWeight: 600,
-                fontSize: "0.9rem",
+              slotProps={{
+                primary: { sx: { fontWeight: 500, fontSize: "0.9rem" } },
               }}
             />
           </ListItemButton>
@@ -93,7 +105,7 @@ const Sidebar = ({ mobileOpen, onClose, isMobile }) => {
 
       {/* Footer */}
       <Box sx={{ p: 3 }}>
-        <Typography variant="caption" color="text.secondary">
+        <Typography variant="caption" sx={{ color: "sidebar.text" }}>
           LeadDesk CRM v1.0
         </Typography>
       </Box>
@@ -118,8 +130,8 @@ const Sidebar = ({ mobileOpen, onClose, isMobile }) => {
           },
           boxSizing: "border-box",
           borderRight: "1px solid",
-          borderColor: "divider",
-          bgcolor: "background.paper",
+          borderColor: "sidebar.border",
+          bgcolor: "sidebar.background",
         },
       }}
     >

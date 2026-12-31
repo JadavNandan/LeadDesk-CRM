@@ -1,14 +1,16 @@
 import {
-  CancelOutlined,
-  CheckCircleOutlineOutlined,
-  FiberNewOutlined,
-  GroupsOutlined,
-  PhoneInTalkOutlined,
-  VerifiedOutlined,
+  ArrowForwardSharp,
+  CancelSharp,
+  CheckCircleSharp,
+  FiberNewSharp,
+  GroupsSharp,
+  PhoneInTalkSharp,
+  RefreshSharp,
+  VerifiedSharp,
 } from "@mui/icons-material";
 import {
-  Alert,
   Box,
+  Button,
   Chip,
   CircularProgress,
   Paper,
@@ -20,167 +22,162 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import dayjs from "dayjs";
 import { useEffect, useState } from "react";
-import handleApiError from "../../utils/handleApiError";
-import api from "../services/api";
+import { Link } from "react-router-dom";
 import { statusColors } from "../../utils/commonHelper";
+import handleApiError from "../../utils/handleApiError";
+import StatCard from "../components/common/StatCard";
+import { statGridSx } from "../components/common/statGridSx";
+import { useToast } from "../hooks/useToast";
+import api from "../services/api";
 
 const statCards = [
   {
     title: "Total Leads",
     key: "totalLeads",
-    icon: <GroupsOutlined />,
-    color: "#6366F1",
+    icon: <GroupsSharp />,
+    color: "primary",
   },
   {
     title: "New Leads",
     key: "newLeads",
-    icon: <FiberNewOutlined />,
-    color: "#0EA5E9",
+    icon: <FiberNewSharp />,
+    color: "info",
   },
   {
     title: "Contacted",
     key: "contactedLeads",
-    icon: <PhoneInTalkOutlined />,
-    color: "#F59E0B",
+    icon: <PhoneInTalkSharp />,
+    color: "warning",
   },
   {
     title: "Qualified",
     key: "qualifiedLeads",
-    icon: <VerifiedOutlined />,
-    color: "#8B5CF6",
+    icon: <VerifiedSharp />,
+    color: "secondary",
   },
   {
     title: "Converted",
     key: "convertedLeads",
-    icon: <CheckCircleOutlineOutlined />,
-    color: "#10B981",
+    icon: <CheckCircleSharp />,
+    color: "success",
   },
   {
     title: "Lost",
     key: "lostLeads",
-    icon: <CancelOutlined />,
-    color: "#EF4444",
+    icon: <CancelSharp />,
+    color: "error",
   },
 ];
 
 const Dashboard = () => {
+  const toast = useToast();
   const [stats, setStats] = useState({});
   const [recentLeads, setRecentLeads] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    const fetchDashboardData = async () => {
+    let ignore = false;
+
+    const loadDashboardData = async () => {
       try {
         const response = await api.get("/leads/stats");
 
-        setStats(response.data.stats);
-        setRecentLeads(response.data.recentLeads);
+        if (!ignore) {
+          setStats(response.data.stats);
+          setRecentLeads(response.data.recentLeads);
+          setLoadFailed(false);
+        }
       } catch (error) {
-        setError(handleApiError(error, "Unable to load dashboard data."));
+        if (!ignore) {
+          setLoadFailed(true);
+          toast.error(handleApiError(error, "Unable to load dashboard data."));
+        }
       } finally {
-        setLoading(false);
+        if (!ignore) {
+          setLoading(false);
+        }
       }
     };
 
-    fetchDashboardData();
-  }, []);
+    loadDashboardData();
+
+    return () => {
+      ignore = true;
+    };
+  }, [reloadKey, toast]);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setLoadFailed(false);
+    setReloadKey((prev) => prev + 1);
+  };
 
   if (loading) {
     return (
-      <Box display="flex" justifyContent="center" mt={8}>
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}>
         <CircularProgress />
       </Box>
     );
   }
 
-  if (error) {
-    return <Alert severity="error">{error}</Alert>;
+  if (loadFailed) {
+    return (
+      <Paper
+        elevation={0}
+        sx={{
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 1,
+          p: 5,
+          textAlign: "center",
+        }}
+      >
+        <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
+          Unable to load dashboard
+        </Typography>
+        <Typography color="text.secondary" sx={{ mb: 2.5 }}>
+          Something went wrong while fetching your stats.
+        </Typography>
+        <Button variant="contained" startIcon={<RefreshSharp />} onClick={handleRetry}>
+          Retry
+        </Button>
+      </Paper>
+    );
   }
 
   return (
     <Box>
-      <Box mb={4}>
-        <Typography variant="h4" fontWeight={700}>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>
           Dashboard
         </Typography>
-        <Typography color="text.secondary" mt={1}>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
           Here's an overview of your lead management activity.
         </Typography>
       </Box>
 
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: {
-            xs: "repeat(2, minmax(0, 1fr))",
-            sm: "repeat(3, minmax(0, 1fr))",
-            lg: "repeat(6, minmax(0, 1fr))",
-          },
-          gap: 2,
-          mb: 4,
-        }}
-      >
+      <Box sx={statGridSx}>
         {statCards.map((card) => (
-          <Paper
+          <StatCard
             key={card.key}
-            elevation={0}
-            sx={{
-              p: 1.75,
-              minHeight: 90,
-              display: "flex",
-              alignItems: "center",
-              gap: 1.5,
-              border: "1px solid",
-              borderColor: "divider",
-              borderRadius: 2.5,
-              transition: "0.2s ease",
-              "&:hover": {
-                transform: "translateY(-2px)",
-                boxShadow: 2,
-              },
-            }}
-          >
-            <Box
-              sx={{
-                width: 36,
-                height: 36,
-                minWidth: 36,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 2,
-                bgcolor: `${card.color}18`,
-                color: card.color,
-                "& svg": {
-                  fontSize: 19,
-                },
-              }}
-            >
-              {card.icon}
-            </Box>
-
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="body2" color="text.secondary" sx={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}>
-                {card.title}
-              </Typography>
-
-              <Typography variant="h5" fontWeight={700} sx={{ fontSize: "1.5rem", mt: 0.25 }}>
-                {stats[card.key] ?? 0}
-              </Typography>
-            </Box>
-          </Paper>
+            title={card.title}
+            value={stats[card.key] ?? 0}
+            icon={card.icon}
+            color={card.color}
+          />
         ))}
       </Box>
 
       <Paper
         elevation={0}
         sx={{
-          mt: 4,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 3,
+          borderRadius: 1,
           overflow: "hidden",
         }}
       >
@@ -189,17 +186,30 @@ const Dashboard = () => {
             px: 3,
             py: 2.5,
             display: "flex",
-            flexDirection: "column",
-            gap: 0.5,
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 2,
           }}
         >
-          <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.4 }}>
-            Recent Leads
-          </Typography>
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.4 }}>
+              Recent Leads
+            </Typography>
 
-          <Typography variant="body2" color="text.secondary">
-            Your latest five leads.
-          </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Your latest five leads.
+            </Typography>
+          </Box>
+
+          <Button
+            component={Link}
+            to="/leads"
+            size="small"
+            endIcon={<ArrowForwardSharp fontSize="small" />}
+            sx={{ flexShrink: 0 }}
+          >
+            View all
+          </Button>
         </Box>
 
         <TableContainer>
@@ -219,7 +229,7 @@ const Dashboard = () => {
                 recentLeads.map((lead) => (
                   <TableRow key={lead._id} hover>
                     <TableCell>
-                      <Typography fontWeight={600}>{lead.name}</Typography>
+                      <Typography sx={{ fontWeight: 600 }}>{lead.name}</Typography>
                     </TableCell>
 
                     <TableCell>{lead.email || "—"}</TableCell>
@@ -229,13 +239,13 @@ const Dashboard = () => {
                       <Chip label={lead.status} color={statusColors[lead.status] || "default"} size="small" />
                     </TableCell>
 
-                    <TableCell>{new Date(lead.createdAt).toLocaleDateString()}</TableCell>
+                    <TableCell>{dayjs(lead.createdAt).format("DD MMM YYYY")}</TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} align="center">
-                    <Typography color="text.secondary" py={3}>
+                    <Typography color="text.secondary" sx={{ py: 3 }}>
                       No leads found. Start by adding your first lead.
                     </Typography>
                   </TableCell>

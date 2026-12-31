@@ -1,4 +1,5 @@
 import { useState } from "react";
+import handleApiError from "../../utils/handleApiError";
 import { AuthContext } from "../hooks/useAuth";
 import api from "../services/api";
 
@@ -31,11 +32,11 @@ export const AuthProvider = ({ children }) => {
       setToken(userToken);
       setUser(userData);
 
-      return { success: true };
+      return { success: true, user: userData };
     } catch (error) {
       return {
         success: false,
-        message: error.response?.data?.message || "Login failed",
+        message: handleApiError(error, "Login failed"),
       };
     } finally {
       setLoading(false);
@@ -60,11 +61,11 @@ export const AuthProvider = ({ children }) => {
       setToken(userToken);
       setUser(userData);
 
-      return { success: true };
+      return { success: true, user: userData };
     } catch (error) {
       return {
         success: false,
-        message: error.response?.data?.message || "Registration failed",
+        message: handleApiError(error, "Registration failed"),
       };
     } finally {
       setLoading(false);
