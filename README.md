@@ -146,3 +146,11 @@ LeadDesk uses JWT-based authentication. Passwords are hashed using bcryptjs, and
 **Nandan Jadav**
 
 GitHub: [JadavNandan](https://github.com/JadavNandan)
+
+## Live Demo
+
+**Live Application:** https://leaddesk-crm-mu.vercel.app
+
+**Backend API:** https://leaddesk-crm-s2ey.onrender.com
+
+**Source Code:** https://github.com/JadavNandan/LeadDesk-CRM
